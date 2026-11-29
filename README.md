@@ -5,22 +5,18 @@ Modulare Open-Source Userscripts und Bibliotheken für das Leitstellenspiel.
 Dieses Projekt entwickelt Werkzeuge zur Erweiterung und Verbesserung der Spielverwaltung.
 Der Schwerpunkt liegt auf einer sauberen, erweiterbaren Architektur mit wiederverwendbaren Modulen.
 
-<!-- BEGIN DIST SCRIPTS -->
-## Skripte in `dist`
+## scripts
 
+<!-- BEGIN DIST SCRIPTS -->
+- [`* Wachenbaupläne`](dist/Wachenbaupläne.user.js) — Verwaltet Baupläne für benutzerdefinierte Vorlagen, wie Wachen ausgebaut und ausgestattet werden sollen
 - [`Gebietsleiter - Zentrale Leitstelle`](dist/areaManagement/areaManager.user.js)
-- [`[LSS] Ersthelfer`](dist/FirstResponder.user.js) — Wählt das nächstliegende Ersthelferfahrzeug aus; Fahrzeuge können über ein Menü konfiguriert werden.
-- [`[ LSS  ] Hide elemnts`](dist/killmap.user.js) — Löscht die Karte vollständig aus dem Speicher, um CPU-Last zu sparen.
-- [`LSS Massenentlassungen`](dist/LSS Massenentlassungen.user.js) — Ermöglicht das massenhafte Entlassen von Personal
-- [`[LSS] Layout 04`](dist/lssm-layout-04.user.js) — Kompaktes Layout für das Leitstellenspiel (Basiert auf LSSM v3)
+- [`[LSS] Ersthelfer`](dist/firstResponder/FirstResponder.user.js) — Wählt das nächstliegende Ersthelferfahrzeug aus; Fahrzeuge können über ein Menü konfiguriert werden.
 - [`[LSSM] MissionsOut`](dist/lssm-missionsOut.user.js) — Einsatz aus/ein-blenden
-- [`LSS Einsatz-Generierungszeitpunkt`](dist/missionDateAge.user.js) — Zeigt den Erstellungszeitpunkt und das Alter des Einsatzes an (Rot ab 24h um 01:00 Uhr nachts).
+- [`LSS Massenentlassungen`](dist/massenentlassungen/massenentlassungen.user.js) — Ermöglicht das massenhafte Entlassen von Personal
+- [`LSS Einsatz-Generierungszeitpunkt`](dist/missionDateAge/missionDateAge.user.js) — Zeigt den Erstellungszeitpunkt und das Alter des Einsatzes an (Rot ab 24h um 01:00 Uhr nachts).
 - [`[ LSS ] fehlendes Personal schnell FMS 6 setzen`](dist/missionVehicleErrrorFMS6.user.js) — erstellt bei der Fehlermeldung im Einsatz einen Button, um bei fehlendem Personal schnell FMS6 zu setzen
-- [`[LSS] showAddress`](dist/ShowAddress.user.js) — zeigt die Adresse der Wache im Gebäude an
-- [`* Wachenbaupläne`](dist/teplateEditor.js) — Verwaltet Baupläne für benutzerdefinierte Vorlagen, wie Wachen ausgebaut und ausgestattet werden sollen
 - [`[ LSS ] erweiterter Lehrgangszuweiser`](dist/trainingPersonalSelector.user.js) — Fügt Buttons hinzu, um Personal einer Wache gesammelt einem Lehrgang zuzuweisen. Behebt wechselwirkung mit Ausbildungsmausschoner und erweitert um Vollausblidungs Feature
 - [`Fahrzeugzuweisung Wachenweise`](dist/vehiclePersonnelAssignment/vehiclePersonnelAssignment.user.js) — Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
-- [`* Wachenbaupläne`](dist/Wachenbaupläne.user.js) — Verwaltet Baupläne für benutzerdefinierte Vorlagen, wie Wachen ausgebaut und ausgestattet werden sollen
 <!-- END DIST SCRIPTS -->
 
 ## libarys

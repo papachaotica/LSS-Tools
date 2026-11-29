@@ -6,6 +6,6 @@
 *.swn
 *.un~
 
-tmp/**
-.codex/**
-api/**
+api/
+tmp/
+static/**

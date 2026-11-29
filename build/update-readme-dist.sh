@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# @ai   generated
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
@@ -8,6 +9,15 @@ readonly readme="README.md"
 readonly begin_marker="<!-- BEGIN DIST SCRIPTS -->"
 readonly end_marker="<!-- END DIST SCRIPTS -->"
 readonly description_line="Ich versuche mir selbst das leben mit diesen scripten zu erleichern, während ich meine js kentinisse vertiefe."
+readonly ignored_scripts=(
+    "dist/FirstResponder.user.js"
+    "dist/LSS Massenentlassungen.user.js"
+    "dist/ShowAddress.user.js"
+    "dist/beschaffungsagent/Beschaffungsagent.user.js"
+    "dist/killmap.user.js"
+    "dist/lssm-layout-04.user.js"
+    "dist/missionDateAge.user.js"
+)
 
 block_file="$(mktemp)"
 source_file="$(mktemp)"
@@ -22,9 +32,21 @@ metadata_value() {
     sed -nE "s|^[[:space:]]*//[[:space:]]*@${key}[[:space:]]+(.+)$|\\1|p" "$script" | head -n 1
 }
 
+is_ignored_script() {
+    local script="$1"
+    local ignored_script
+
+    for ignored_script in "${ignored_scripts[@]}"; do
+        if [[ "$script" == "$ignored_script" ]]; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
 {
     printf '%s\n' "$begin_marker"
-    printf '## Skripte in `dist`\n\n'
 
     script_count=0
     library_count=0
@@ -33,6 +55,10 @@ metadata_value() {
 
     while IFS= read -r -d '' script; do
         script="${script#./}"
+        if is_ignored_script "$script"; then
+            continue
+        fi
+
         name="$(metadata_value name "$script")"
         description="$(metadata_value description "$script")"
 
