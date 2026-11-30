@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name            Fahrzeugzuweisung Wachenweise
 // @namespace       papachaotica.leitstellenspiel.de
-// @version         0.7.3.261120
+// @version         0.8.2.261130
 // @description     Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
 // @author          papachaotica
 // @homepage        https://github.com/papachaotica
 // @match           https://*.leitstellenspiel.de/buildings/*
 // @exclude-match   https://forum.leitstellenspiel.de
-// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/indexedDB.js?v261112
-// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/api-fetch-database-handler.js?v261112
+// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/indexedDB.js?v261130
+// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/api-fetch-database-handler.js?v261130
 // @run-at          document-idle
 // @license         AGPL-3.0-or-later
 // @ai              assisted
@@ -103,28 +103,25 @@ const defaults = {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-async function main(progress) {
+async function personalAssign(progress, html = null, bId) {
     const overwrites = await readKey('settings-personalassign', 'main', configDB) ?? defaults;
 
     const vehicleTypes = await getVehicleTypes(I18n.locale);
-    await progress(0, 1, 'Load vehicles types');
-    const location = window.location.pathname;
-    const bID = Number(location.match(/^\/buildings\/(\d+)/)?.[1]);
+    const pathname = window.location.pathname;
+    const bID = bId ?? Number(pathname.match(/^\/buildings\/(\d+)/)?.[1]);
 
-    let vehicles = await getVehicles(false, 'building', bID);
-    await progress(0, 1, 'Load vehicles');
-    for (const row of document
+    let vehicles = [];
+    const doc = html ?? document;
+    for (const row of doc
         .querySelectorAll(`#vehicle_table > tbody > tr`)) {
         const vehicleLink = row.querySelector(`a[href^='/vehicles/']`);
         const vID = Number(
             vehicleLink?.pathname?.match(/^\/vehicles\/(\d+)(?:\/|$)/)?.[1]
         );
-        /*
-        const vTypeID = Number(row.cells[0]
-            .firstElementChild
-            .getAttribute('vehicle_type_id')
+        const vTypeID = Number(
+            row.querySelector(`[vehicle_type_id]`)?.getAttribute(`vehicle_type_id`)
         );
-        */
+        const caption = vehicleLink?.textContent.trim() ?? '';
         const fmsElement = row.querySelector('.building_list_fms');
         const fmsClass = [...(fmsElement?.classList ?? [])]
             .find(className => /^building_list_fms_\d+$/.test(className));
@@ -132,57 +129,6 @@ async function main(progress) {
             fmsClass?.match(/^building_list_fms_(\d+)$/)?.[1]
         );
 
-        let vehicle = vehicles.find(v => v.id === vID);
-        if (!vehicle) {
-            vehicles = await getVehicles(true, 'building', bID);
-            vehicle = vehicles.find(v => v.id === vID);
-        }
-        vehicle.fms_real = fms;
-        vehicle.fms_show = fms;
-    };
-
-    await progress(0, 1, 'hole Mitarbeiter Daten ');
-    const doc = await fetch(`/vehicles/${vehicles[0].id}/zuweisung`)
-        .then(response => {
-            if (!response.ok) throw new Error(`fetch fail ${response.status}`);
-            return response.text();
-        })
-        .then(async text => {
-            return new DOMParser().parseFromString(text, 'text/html');
-        })
-        .catch(error => {
-            console.error(error);
-            throw new Error('abort fetch faild');
-        });
-
-    const personals = [];
-    const rows = doc.querySelectorAll('#personal_table > tbody > tr');
-    const personalTotal = rows.length;
-    let done = 0;
-    for (const row of rows) {
-        done++;
-        await progress(done, personalTotal, "verarbeite Mitarbeiter infos ");
-
-        const id = Number(row.getAttribute('id')
-            .replace('personal_', '')
-        );
-        const name = row.cells[0].textContent;
-        const assignmentID = Number(row.cells[3].innerHTML
-            .match(/href="\/vehicles\/(\d+)"/)?.[1]
-        );
-        const trainings = await JSON.parse(row.dataset.filterableBy);
-        personals.push({ id, name, assignmentID, trainings });
-    }
-    if (overwrites['reverse'] === true) {
-        progress(0, 1, "sortiere Mitarbeiter");
-        personals.reverse();
-    }
-    console.log(personals)
-
-    await progress(0, 1, "ermittle Fahrzeug anforderungen");
-    const vehicleRequirements = [];
-    vehicles.forEach(v => {
-        const vTypeID = v.vehicle_type;
         const vType = vehicleTypes[vTypeID];
         const vTypeOverwirte = overwrites[vTypeID];
         const staffMax = vTypeOverwirte?.staff?.max ?? vType.staff?.max ?? 0;
@@ -200,18 +146,55 @@ async function main(progress) {
                 });
             });
         }
-        vehicleRequirements.push({
-            id: v.id,
-            caption: v.caption,
+        vehicles.push({
+            id: vID,
+            caption,
             type: vTypeID,
             min: staffMin,
             max: staffMax,
             training,
-            fms: false
+            fms
         });
-    });
-    vehicleRequirements.sort((a, b) => b.training.length - a.training.length);
-    console.log(vehicleRequirements.join());
+        vehicles.sort((a, b) => b.training.length - a.training.length);
+    };
+    console.log(vehicles);
+
+    const page = await fetch(`/vehicles/${vehicles[0].id}/zuweisung`)
+        .then(response => {
+            if (!response.ok) throw new Error(`fetch fail ${response.status}`);
+            return response.text();
+        })
+        .then(async text => {
+            return new DOMParser().parseFromString(text, 'text/html');
+        })
+        .catch(error => {
+            console.error(error);
+            throw new Error('abort fetch faild');
+        });
+
+    const personals = [];
+    const rows = page.querySelectorAll('#personal_table > tbody > tr');
+    const personalTotal = rows.length;
+    let done = 0;
+    for (const row of rows) {
+        done++;
+        await progress(done, personalTotal, "verarbeite Mitarbeiter infos ");
+
+        const id = Number(row.getAttribute('id')
+            .replace('personal_', '')
+        );
+        const name = row.cells[0].textContent;
+        const assignmentID = Number(row.cells[3].innerHTML
+            .match(/href="\/vehicles\/(\d+)"/)?.[1]
+        );
+        const trainings = await JSON.parse(row.dataset.filterableBy);
+        personals.push({ id, name, assignmentID, trainings });
+    }
+    if (overwrites['reverse'] === true) {
+        personals.reverse();
+    }
+    console.log(personals)
+
 
     function assign(vID, person) {
         assignmetns.get(vID).push(person);
@@ -227,13 +210,22 @@ async function main(progress) {
         const person = personals.find(p =>
             vehicle.training.every(t => p.trainings.includes(t.key))
         );
-
         if (person) return person;
 
+        const assigned = assignmetns.get(vehicle.id);
+        const remainRequire = vehicle.training.filter(t => {
+            const count = assigned.filter(p =>
+                p.trainings.includes(t.key)
+            ).length;
+            return count < t.min;
+        });
         const needAll = vehicle.training.filter(t => t.all === true);
         const candidates = personals.filter(p =>
             needAll.every(t => p.trainings.includes(t.key)) &&
-            vehicle.training.some(t => p.trainings.includes(t.key))
+            (
+                remainRequire.length === 0 ||
+                remainRequire.some(t => p.trainings.includes(t.key))
+            )
         );
 
         function countMatches(person) {
@@ -241,16 +233,13 @@ async function main(progress) {
                 person.trainings.includes(t.key)
             ).length;
         }
-
         candidates.sort((a, b) => countMatches(b) - countMatches(a));
-
         return candidates[0];
     }
 
-    await progress(0, 1, "suche Ausgebildete Mitarbeiter für jedes Fahrzeug");
     const assignmetns = new Map;
     // fill to min with training
-    vehicleRequirements.forEach(vehicle => {
+    vehicles.forEach(vehicle => {
         const vID = vehicle.id;
         assignmetns.set(vID, []);
         for (let seat = 1; seat <= vehicle.min; seat++) {
@@ -262,7 +251,7 @@ async function main(progress) {
     });
 
     // fill to max with training
-    vehicleRequirements.forEach(vehicle => {
+    vehicles.forEach(vehicle => {
         const vID = vehicle.id;
         for (let seat = assignmetns.get(vID).length + 1; seat <= vehicle.max; seat++) {
             const person = selectPerson(vehicle);
@@ -272,10 +261,8 @@ async function main(progress) {
         }
     });
 
-
-    await progress(0, 1, "fülle Fahrzeuge auf");
     // vehicle have no assigned jet
-    vehicleRequirements.forEach(vehicle => {
+    vehicles.forEach(vehicle => {
         const vID = vehicle.id;
 
         if (assignmetns.get(vID).length < vehicle.min && vehicle.training.length === 0) {
@@ -289,7 +276,7 @@ async function main(progress) {
     });
 
     // fill to max
-    vehicleRequirements.forEach(vehicle => {
+    vehicles.forEach(vehicle => {
         const vID = vehicle.id;
         const vCaption = vehicle.caption;
         if (assignmetns.get(vID).length < vehicle.max && vehicle.training.length === 0) {
@@ -343,7 +330,7 @@ async function main(progress) {
         await progress(done, personalTotal, "Mitarbeiter ohne Fahrzeug");
         if (person.assignmentID) {
             const vID = person.assignmentID;
-            const vCaption = vehicleRequirements.find(v => v.id === vID).caption;
+            const vCaption = vehicles.find(v => v.id === vID).caption;
             console.log(`set ${person.name} to free`);
             await setAssign(vID, vCaption, person)
         }
@@ -359,51 +346,67 @@ async function main(progress) {
         } catch (error) { console.error(error) }
     }
 
+    const cache = overwrites['cache'];
+    let cached;
+    if (cache) {
+        cached = await getVehicles(false, 'building', bID);
+        const validVehicles = vehicles.every(v =>
+            cached.some(c => c.id === v.id)
+        );
+        const deleteVehicles = cached.filter(c => !vehicles.some(v =>
+            v.id === c.id)
+        ).map(v => v.id);
+        if (deleteVehicles.length !== 0) await deleteKeys(deleteVehicles, 'vehicles', configDB);
+        if (!validVehicles) cached = await getVehicles(true, 'building', bID);
+    }
+
     // set fms
     done = 0;
     const vehiclesTotal = vehicles.length;
     await progress(0, 1, "Setze FMS status");
-    for (const vehicle of vehicleRequirements) {
+    for (const vehicle of vehicles) {
         done++;
         const vID = vehicle.id;
-        const vTypeID = vehicle.type
+        const vTypeID = vehicle.type;
+        let fms = vehicle.fms;
+        let min = vehicle.min;
         let assigned = assignmetns.get(vID);
         const assignCount = assigned.length;
-        const realVehicle = vehicles.find(v => v.id === vID);
 
-        const fms_real = realVehicle.fms_real;
-        const fms_show = realVehicle.fms_show;
-        const assigned_personnel_count = realVehicle.assigned_personnel_count;
-        if (assigned_personnel_count !== assignCount) realVehicle.assigned_personnel_count = assignCount;
+        const realVehicle = cached.find(v => v.id === vID);
         let tractive;
-        let min = vehicle.min;
-        if (vehicleTypes[vTypeID].isTrailer) {
-            const trailer = vehicles.find(v => v.id === vID);
-            tractive = vehicleRequirements.find(v => v.id === trailer.tractive_vehicle_id);
+        if (cache && overwrites['fmsTrailer'] === true && vehicleTypes[vTypeID].isTrailer) {
+            const trailer = cached.find(v => v.id === vID);
+            tractive = cached.find(v => v.id === trailer.tractive_vehicle_id);
             if (tractive) {
-                assigned = assignmetns.get(tractive.id);
-                min = tractive.min
+                assigned = assignmetns.get(tractive.id) ?? [];
+                min = vehicles.find(v => v.id === tractive.id)?.min;
             }
         }
 
         if (assigned.length >= min) {
-            if (fms_real === 6) {
+            if (fms === 6) {
                 await progress(done, vehiclesTotal, "FMS 2");
                 console.log(`set ${vehicle.caption} to FMS 2`);
                 await setFMS(2, vehicle);
-                realVehicle.fms_real = 2;
-                realVehicle.fms_show = 2;
+                fms = 2;
             }
-        } else if (fms_real === 2) {
+        } else if (fms === 2) {
             await progress(done, vehiclesTotal, "FMS 6");
             console.log(`set ${vehicle.caption} to FMS 6`);
             await setFMS(6, vehicle);
-            realVehicle.fms_real = 6;
-            realVehicle.fms_show = 6;
+            fms = 6;
         }
+        if (cache) {
+            realVehicle.fms_real = fms;
+            realVehicle.fms_show = fms;
+            realVehicle.assigned_personnel_count = assignCount;
+        }
+        if (cache) await saveAll(cached, 'vehicles', configDB);
+
     };
-    await saveAll(vehicles, 'vehicles', configDB);
-};
+    location.reload();
+}
 
 async function updateProgress(done, total, message) {
     const percent = total > 0
@@ -466,7 +469,7 @@ if (!document.querySelector('.vehicleAssign')) {
         progressBar.className = 'progress-bar';
         updateProgress(0, 1, "Daten werden geladen");
         try {
-            await main(updateProgress);
+            await personalAssign(updateProgress);
             updateProgress(1, 1, 'Abgeschlossen');
             progressBar.classList.add('progress-bar-success');
         } catch (error) {

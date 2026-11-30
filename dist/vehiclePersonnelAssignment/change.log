@@ -1,3 +1,15 @@
+# 0.8.2.261130
+  - Build the vehicle inventory from the current building HTML and use it as the source for assignment requirements.
+  - Keep cache validation and stale-vehicle cleanup optional through the `cache` setting.
+  - Use the HTML-derived minimum staffing for trailer and tractive-vehicle FMS checks; missing tractive vehicles remain not ready.
+  - Move the page reload until after the complete FMS pass and update the README for the standalone workflow.
+
+# 0.8.0.261130
+  - Build the vehicle list from the vehicles currently found in the building HTML.
+  - Validate the optional vehicle cache and remove stale vehicle records.
+  - Add `deleteKeys` to the shared IndexedDB helper for deleting multiple records by key.
+  - Update the shared vehicle API helper to use the building fallback endpoint and handle v2 responses without a `paging` property.
+
 # 0.7.3.261112
   - Added support for fetching vehicle data for the current building through the updated shared API helper.
   - Persisted calculated personnel counts and FMS changes to the vehicle cache after assignment processing.

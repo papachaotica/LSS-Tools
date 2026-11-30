@@ -43,14 +43,15 @@ Vorhandene Personalzuweisungen werden neu bewertet. Das Script kann Personen auf
 
 ## Ablauf der Personalverteilung
 
-1. Fahrzeugtypen, Fahrzeuge und Personaldaten der aktuellen Wache laden.
-2. Anforderungen aus Fahrzeugdaten und eigenen Einstellungen ermitteln.
-3. Fahrzeuge nach der Anzahl ihrer Lehrgangsanforderungen absteigend sortieren.
-4. Zuerst alle Fahrzeuge bis zur Mindestbesatzung bearbeiten.
-5. Anschließend alle Fahrzeuge bis zur Maximalbesatzung bearbeiten.
-6. Fahrzeuge ohne Lehrgangsanforderungen mit weiterem verfügbaren Personal auffüllen.
-7. Geänderte Personalzuweisungen übertragen und nicht mehr benötigte Zuweisungen aufheben.
-8. Den FMS-Status anhand der berechneten Besetzung anpassen.
+1. Fahrzeugtypen und die im HTML der aktuell geöffneten Wache angezeigten Fahrzeuge laden.
+2. Personaldaten der aktuellen Wache laden.
+3. Anforderungen aus Fahrzeugdaten und eigenen Einstellungen ermitteln.
+4. Fahrzeuge nach der Anzahl ihrer Lehrgangsanforderungen absteigend sortieren.
+5. Zuerst alle Fahrzeuge bis zur Mindestbesatzung bearbeiten.
+6. Anschließend alle Fahrzeuge bis zur Maximalbesatzung bearbeiten.
+7. Fahrzeuge ohne Lehrgangsanforderungen mit weiterem verfügbaren Personal auffüllen.
+8. Geänderte Personalzuweisungen übertragen und nicht mehr benötigte Zuweisungen aufheben.
+9. Den FMS-Status anhand der berechneten Besetzung anpassen.
 
 Jede ausgewählte Person wird aus dem verfügbaren Personalpool entfernt. Die Fahrzeugsortierung gilt innerhalb der beiden Durchläufe: Auch das erste Fahrzeug wird zunächst nur bis zur Mindestbesatzung bearbeitet, bevor die anderen Fahrzeuge folgen.
 
@@ -94,6 +95,8 @@ Beispiel für ein WLF:
 | `all: true` | Der Lehrgang soll für jede ausgewählte Person Pflicht sein. Einschränkung des aktuellen Max-Durchlaufs beachten. |
 | `training.…min` | Hinterlegte Mindestanzahl für einen Lehrgang; derzeit noch keine Prüfung der tatsächlich erreichten Anzahl. |
 | `reverse: true` | Kehrt die eingelesene Personalreihenfolge vor der Auswahl um. |
+| `cache: true` | Prüft und aktualisiert den Fahrzeug-Cache. Fahrzeuge, die nicht mehr im aktuellen HTML gefunden werden, werden aus dem Cache entfernt. |
+| `fmsTrailer: true` | Bezieht bei Anhängern die Besetzung des zugeordneten Zugfahrzeugs in die FMS-Prüfung ein. Funktioniert nur zusammen mit `cache: true`. |
 
 Nicht angegebene Besatzungsgrenzen werden aus den Fahrzeugtypdaten übernommen. Ein eigenes `staff.training` ersetzt die Lehrgangsanforderungen des Fahrzeugtyps vollständig.
 
@@ -103,7 +106,7 @@ Für Importdateien wird gültiges JSON empfohlen.
 
 - Erreicht die berechnete Besetzung die Mindestbesatzung und steht das Fahrzeug auf FMS 6, wird FMS 2 gesetzt.
 - Wird die Mindestbesatzung nicht erreicht und steht das Fahrzeug auf FMS 2, wird FMS 6 gesetzt.
-- Bei Anhängern wird die berechnete Besatzung des zugeordneten Zugfahrzeugs berücksichtigt, sofern dieses in den verarbeiteten Fahrzeugen gefunden wird.
+- Bei aktivierter Einstellung `fmsTrailer` wird bei Anhängern die berechnete Besatzung des zugeordneten Zugfahrzeugs berücksichtigt, sofern dieses in den verarbeiteten Fahrzeugen gefunden wird. Dafür muss `cache: true` aktiviert sein.
 
 
 ## Aktuelle Grenzen des Entwicklungsstands
@@ -138,9 +141,12 @@ verarbeitet. Das Script speichert diese Personaldaten nicht dauerhaft in
 seiner eigenen IndexedDB-Konfiguration. Verarbeitete Daten können zur
 Fehleranalyse in der Browserkonsole erscheinen.
 
-Die Fahrzeug- und Fahrzeugtypdaten werden zur Wiederverwendung lokal
-zwischengespeichert. Ein Cache kann deshalb vorübergehend ältere Daten
-enthalten und wird abhängig von den verwendeten Datenabrufen aktualisiert.
+Die Fahrzeug- und Fahrzeugtypdaten können zur Wiederverwendung lokal
+zwischengespeichert werden. Ist `cache` aktiviert, wird der Fahrzeug-Cache
+gegen die im aktuellen HTML gefundenen Fahrzeuge geprüft. Nicht mehr
+vorhandene Fahrzeuge werden aus dem Cache entfernt; fehlende Fahrzeugdaten
+werden erneut über den API-Helper geladen. Ohne aktiviertes `cache` findet
+keine Cache-Prüfung oder Cache-Aktualisierung statt.
 
 Das Script fragt keine Passwörter oder E-Mail-Adressen ab und übermittelt
 keine Login-Daten an den Script-Autor. Spielbezogene Anfragen werden im
@@ -148,4 +154,4 @@ angemeldeten Browserkontext an die Server des Leitstellenspiels gesendet.
 Allgemeine Fahrzeugtypdaten können zusätzlich von
 `api.lss-manager.de` abgerufen werden.
 
-@ai assisted -- 21.11.2026
+@ai assisted -- 30.11.2026

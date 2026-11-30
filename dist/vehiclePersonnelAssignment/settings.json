@@ -10,6 +10,8 @@
     //     }                                       // have a look for trainings keyword at https://api.lss-manger.de de_DE schoolings
     // },
     "reverse": true,                               // this can select personal by seniors first
+    "cache": true,                                 // this valdidate and cached vehicles, use in coworking with other scripts
+    "fmsTrailer": true,                            // this can check assignemt for tractive vehicle and set fms, only work with cache === true
     "11": {
         "calption": "GW-L2-Wasser",
         "staff": {
@@ -111,11 +113,10 @@
     "105": {
         "calption": "GW-L2",
         "staff": {
-            "min": 2,
+            "min": 1,
             "training": {
                 "Feuerwehr": {
-                    "gw_hoehenrettung": { "min": 1 },
-                    "gw_taucher": { "min": 2 }
+                    "gw_hoehenrettung": { "min": 1 }
                 }
             }
         }

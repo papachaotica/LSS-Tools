@@ -1,3 +1,7 @@
+# 0.17.4.261130
+  - Corrected the building-specific vehicle fallback endpoint.
+  - Handle v2 building-vehicle responses without a `paging` property.
+
 # 0.17.2.261112
   - fix handling range and match in getVehicles, in case of fetch
   - fix chache handling for deleted vehicles > maxAge = reload true

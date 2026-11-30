@@ -1,3 +1,6 @@
+# 0.14.0.261130
+  - Added `deleteKeys` for deleting multiple records by their primary keys.
+
 # 0.13.2.261112
   - new function keyPath: retunrn keyPath for indicies, for filtering in not use db case
 

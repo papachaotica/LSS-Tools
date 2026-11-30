@@ -8,7 +8,6 @@ Der Schwerpunkt liegt auf einer sauberen, erweiterbaren Architektur mit wiederve
 ## scripts
 
 <!-- BEGIN DIST SCRIPTS -->
-- [`* Wachenbaupläne`](dist/Wachenbaupläne.user.js) — Verwaltet Baupläne für benutzerdefinierte Vorlagen, wie Wachen ausgebaut und ausgestattet werden sollen
 - [`Gebietsleiter - Zentrale Leitstelle`](dist/areaManagement/areaManager.user.js)
 - [`[LSS] Ersthelfer`](dist/firstResponder/FirstResponder.user.js) — Wählt das nächstliegende Ersthelferfahrzeug aus; Fahrzeuge können über ein Menü konfiguriert werden.
 - [`[LSSM] MissionsOut`](dist/lssm-missionsOut.user.js) — Einsatz aus/ein-blenden
@@ -17,6 +16,7 @@ Der Schwerpunkt liegt auf einer sauberen, erweiterbaren Architektur mit wiederve
 - [`[ LSS ] fehlendes Personal schnell FMS 6 setzen`](dist/missionVehicleErrrorFMS6.user.js) — erstellt bei der Fehlermeldung im Einsatz einen Button, um bei fehlendem Personal schnell FMS6 zu setzen
 - [`[ LSS ] erweiterter Lehrgangszuweiser`](dist/trainingPersonalSelector.user.js) — Fügt Buttons hinzu, um Personal einer Wache gesammelt einem Lehrgang zuzuweisen. Behebt wechselwirkung mit Ausbildungsmausschoner und erweitert um Vollausblidungs Feature
 - [`Fahrzeugzuweisung Wachenweise`](dist/vehiclePersonnelAssignment/vehiclePersonnelAssignment.user.js) — Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
+- [`* Wachenbaupläne`](dist/Wachenbaupläne.user.js) — Verwaltet Baupläne für benutzerdefinierte Vorlagen, wie Wachen ausgebaut und ausgestattet werden sollen
 <!-- END DIST SCRIPTS -->
 
 ## libarys
