@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Fahrzeugzuweisung Wachenweise
 // @namespace       papachaotica.leitstellenspiel.de
-// @version         0.8.2.261130
+// @version         0.8.5.261201
 // @description     Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
 // @author          papachaotica
 // @homepage        https://github.com/papachaotica
@@ -178,7 +178,7 @@ async function personalAssign(progress, html = null, bId) {
     let done = 0;
     for (const row of rows) {
         done++;
-        await progress(done, personalTotal, "verarbeite Mitarbeiter infos ");
+        await progress(done, personalTotal, `verarbeite infos von ${personalTotal} Mitarbeitern`);
 
         const id = Number(row.getAttribute('id')
             .replace('personal_', '')
@@ -251,43 +251,61 @@ async function personalAssign(progress, html = null, bId) {
     });
 
     // fill to max with training
-    vehicles.forEach(vehicle => {
-        const vID = vehicle.id;
-        for (let seat = assignmetns.get(vID).length + 1; seat <= vehicle.max; seat++) {
+    let assignedInRound = true;
+    while (assignedInRound && personals.length > 0) {
+        assignedInRound = false;
+        for (const vehicle of vehicles) {
+            const vID = vehicle.id;
+            const assigned = assignmetns.get(vID);
+            if (assigned.length >= vehicle.max) continue;
             const person = selectPerson(vehicle);
-            if (person) {
-                assign(vID, person);
-            }
+            if (!person) continue;
+            assign(vID, person);
+            assignedInRound = true;
         }
-    });
+    }
+    // fill vehicles without training proportionally
+    const vehiclesWithoutTraining = vehicles.filter(
+        vehicle => vehicle.training.length === 0
+    );
 
-    // vehicle have no assigned jet
-    vehicles.forEach(vehicle => {
-        const vID = vehicle.id;
+    while (personals.length > 0) {
+        const allMinReached = vehiclesWithoutTraining.every(vehicle =>
+            assignmetns.get(vehicle.id).length >= vehicle.min
+        );
 
-        if (assignmetns.get(vID).length < vehicle.min && vehicle.training.length === 0) {
-            for (let seat = assignmetns.get(vID).length + 1; seat <= vehicle.min; seat++) {
-                const person = personals[0];
-                if (person) {
-                    assign(vID, person);
-                }
-            }
+        const target = allMinReached ? 'max' : 'min';
+
+        const candidates = vehiclesWithoutTraining.filter(vehicle => {
+            const assigned = assignmetns.get(vehicle.id);
+            return assigned.length < vehicle[target];
+        });
+
+        if (candidates.length === 0) {
+            break;
         }
-    });
 
-    // fill to max
+        candidates.sort((a, b) => {
+            const assignedA = assignmetns.get(a.id).length;
+            const assignedB = assignmetns.get(b.id).length;
+
+            const ratioA = assignedA / a[target];
+            const ratioB = assignedB / b[target];
+
+            return ratioA - ratioB;
+        });
+
+        const vehicle = candidates[0];
+        const person = personals[0];
+
+        assign(vehicle.id, person);
+    }
+
     vehicles.forEach(vehicle => {
         const vID = vehicle.id;
         const vCaption = vehicle.caption;
-        if (assignmetns.get(vID).length < vehicle.max && vehicle.training.length === 0) {
-            for (let seat = assignmetns.get(vID).length + 1; seat <= vehicle.max; seat++) {
-                const person = personals[0];
-                if (person) {
-                    assign(vID, person);
-                }
-            }
-        }
-        console.log(`assigment ${vCaption}:`, assignmetns.get(vID))
+        const assigned = assignmetns.get(vID);
+        console.log(`assigned vor ${vCaption}:`, assigned);
     });
 
     async function setAssign(vID, vCaption, person) {
@@ -308,11 +326,11 @@ async function personalAssign(progress, html = null, bId) {
     }
 
     // assign to vehicle
+    const assignedLength = [...assignmetns.values()]
+        .reduce((total, assigned) => total + assigned.length, 0);
     done = 0;
-    await progress(0, 1, "Zuweisungen der Mitarbeiter");
     for (const [vID, assigned] of assignmetns) {
-        done++;
-        await progress(done, personalTotal, "Zuweisung der Mitarbeiter");
+        await progress(done, personalTotal, `Zuweisung der Mitarbeiter ${done++} von ${assignedLength}`);
 
         const vCaption = vehicles.find(v => v.id === vID).caption;
         for (const person of assigned) {
@@ -325,9 +343,9 @@ async function personalAssign(progress, html = null, bId) {
 
     // no assign
     console.log(personals)
+    const remainPersonals = personals.length;
     for (const person of personals) {
-        done++;
-        await progress(done, personalTotal, "Mitarbeiter ohne Fahrzeug");
+        await progress(done++, personalTotal, `${remainPersonals} Mitarbeiter ohne Fahrzeug`);
         if (person.assignmentID) {
             const vID = person.assignmentID;
             const vCaption = vehicles.find(v => v.id === vID).caption;
@@ -340,7 +358,7 @@ async function personalAssign(progress, html = null, bId) {
         const vID = vehicle.id;
         await delay(250);
         try {
-            console.log(`/vehicles/${vID}/set_fms/${fms}`);
+            console.log(`id: ${vID} set ${vehicle.caption} to FMS ${fms}`);
             const response = await fetch(`/vehicles/${vID}/set_fms/${fms}`);
             if (!response.ok) throw new Error(`set FMS for ${vehicle.caption} failed`)
         } catch (error) { console.error(error) }
@@ -349,6 +367,7 @@ async function personalAssign(progress, html = null, bId) {
     const cache = overwrites['cache'];
     let cached;
     if (cache) {
+        console.log('cache enabled update vehicles');
         cached = await getVehicles(false, 'building', bID);
         const validVehicles = vehicles.every(v =>
             cached.some(c => c.id === v.id)
@@ -363,7 +382,6 @@ async function personalAssign(progress, html = null, bId) {
     // set fms
     done = 0;
     const vehiclesTotal = vehicles.length;
-    await progress(0, 1, "Setze FMS status");
     for (const vehicle of vehicles) {
         done++;
         const vID = vehicle.id;
@@ -371,7 +389,6 @@ async function personalAssign(progress, html = null, bId) {
         let fms = vehicle.fms;
         let min = vehicle.min;
         let assigned = assignmetns.get(vID);
-        const assignCount = assigned.length;
 
         const realVehicle = cached.find(v => v.id === vID);
         let tractive;
@@ -387,24 +404,21 @@ async function personalAssign(progress, html = null, bId) {
         if (assigned.length >= min) {
             if (fms === 6) {
                 await progress(done, vehiclesTotal, "FMS 2");
-                console.log(`set ${vehicle.caption} to FMS 2`);
                 await setFMS(2, vehicle);
                 fms = 2;
             }
         } else if (fms === 2) {
             await progress(done, vehiclesTotal, "FMS 6");
-            console.log(`set ${vehicle.caption} to FMS 6`);
             await setFMS(6, vehicle);
             fms = 6;
         }
         if (cache) {
             realVehicle.fms_real = fms;
             realVehicle.fms_show = fms;
-            realVehicle.assigned_personnel_count = assignCount;
+            realVehicle.assigned_personnel_count = assigned.length;
         }
-        if (cache) await saveAll(cached, 'vehicles', configDB);
-
     };
+    if (cache) await saveAll(cached, 'vehicles', configDB);
     location.reload();
 }
 
