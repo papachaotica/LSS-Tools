@@ -1,3 +1,8 @@
+# 0.9.0.261213
+  - Mark personnel with a `data-education-key` status as currently unavailable during the assignment calculation.
+  - Prefer available personnel when assigning vehicles and stop the no-training distribution when no available person remains.
+  - Count only available personnel for the FMS minimum-staffing check while retaining the existing assignment data for the assignment calculation.
+
 # 0.8.6.261213
   - Initialize the vehicle cache as an empty array when caching is disabled or no cache setting is present.
   - Restrict cache-dependent vehicle updates to the enabled-cache path to prevent a crash during FMS processing.

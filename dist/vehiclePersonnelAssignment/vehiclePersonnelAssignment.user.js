@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name            Fahrzeugzuweisung Wachenweise
 // @namespace       papachaotica.leitstellenspiel.de
-// @version         0.8.6.261213
+// @version         0.9.0.261213
 // @description     Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
 // @author          papachaotica
 // @homepage        https://github.com/papachaotica
 // @match           https://*.leitstellenspiel.de/buildings/*
 // @exclude-match   https://forum.leitstellenspiel.de
-// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/indexedDB.js?v261130
-// @require         https://raw.githubusercontent.com/papachaotica/LSS-Tools/dev/lib/api-fetch-database-handler.js?v261130
+// @require         http://localhost:8080/lib/indexedDB.js?v261130
+// @require         http://localhost:8080/lib/api-fetch-database-handler.js?v261130
 // @run-at          document-idle
 // @license         AGPL-3.0-or-later
 // @ai              assisted
@@ -180,6 +180,7 @@ async function personalAssign(progress, html = null, bId) {
         done++;
         await progress(done, personalTotal, `verarbeite infos von ${personalTotal} Mitarbeitern`);
 
+        const available = row.cells[2].querySelector('[data-education-key]') ? false : true;
         const id = Number(row.getAttribute('id')
             .replace('personal_', '')
         );
@@ -188,7 +189,7 @@ async function personalAssign(progress, html = null, bId) {
             .match(/href="\/vehicles\/(\d+)"/)?.[1]
         );
         const trainings = await JSON.parse(row.dataset.filterableBy);
-        personals.push({ id, name, assignmentID, trainings });
+        personals.push({ id, name, assignmentID, trainings, available });
     }
     if (overwrites['reverse'] === true) {
         personals.reverse();
@@ -204,8 +205,13 @@ async function personalAssign(progress, html = null, bId) {
 
     function selectPerson(vehicle) {
         if (vehicle.training.length === 0) {
-            return personals.find(p => p.trainings.length === 0);
+            return personals.find(p => p.trainings.length === 0 && p.available);
         }
+        const availablePerson = personals.find(p =>
+            p.available &&
+            vehicle.training.every(t => p.trainings.includes(t.key))
+        );
+        if (availablePerson) return availablePerson;
 
         const person = personals.find(p =>
             vehicle.training.every(t => p.trainings.includes(t.key))
@@ -296,7 +302,8 @@ async function personalAssign(progress, html = null, bId) {
         });
 
         const vehicle = candidates[0];
-        const person = personals[0];
+        const person = personals.filter(p => p.available)[0];
+        if (!person) break;
 
         assign(vehicle.id, person);
     }
@@ -400,7 +407,8 @@ async function personalAssign(progress, html = null, bId) {
             }
         }
 
-        if (assigned.length >= min) {
+        const availableAssigned = assigned.filter(p => p.available).length;
+        if (availableAssigned >= min) {
             if (fms === 6) {
                 await progress(done, vehiclesTotal, "FMS 2");
                 await setFMS(2, vehicle);

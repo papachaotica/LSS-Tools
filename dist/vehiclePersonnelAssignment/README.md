@@ -57,6 +57,12 @@ Jede ausgewählte Person wird aus dem verfügbaren Personalpool entfernt. Die Fa
 
 Bei Fahrzeugen mit Lehrgangsanforderungen sucht das Script zuerst nach einer Person mit sämtlichen aufgeführten Lehrgängen. Im Fallback werden Personen nach der Anzahl passender Lehrgänge priorisiert. Fahrzeuge ohne Lehrgangsanforderungen erhalten zunächst bevorzugt Personal ohne Ausbildung.
 
+Personen mit dem Status `Im Unterricht` werden über `data-education-key` als
+aktuell nicht verfügbar erkannt. Bei der Auswahl werden verfügbare Personen
+bevorzugt. Für die FMS-Prüfung werden nur verfügbare Personen als Besetzung
+gezählt; eine bestehende Zuweisung kann bei der weiteren Berechnung trotzdem
+berücksichtigt werden.
+
 ## Eigene Einstellungen importieren
 
 Eine JSON-Datei erstellen und über das Zahnrad auswählen. Der Import speichert das gesamte Objekt in IndexedDB unter `settings-personalassign` in der Konfiguration `main`.
@@ -121,6 +127,9 @@ an die eigenen Anforderungen an.
 
 ## Aktuelle Grenzen des Entwicklungsstands
 
+- Der Status `Im Unterricht` wird anhand der von der Spielseite gelieferten
+  `data-education-key`-Kennzeichnung erkannt. Änderungen an der serverseitigen
+  HTML-Struktur können deshalb eine Anpassung des Scripts erforderlich machen.
 - Die Fortschrittsanzeige bezieht sich auf einzelne Verarbeitungsschritte. Sie ist kein durchgehender Gesamtfortschritt und erreicht nicht in jeder Phase 100 Prozent.
 - Fehler einzelner Zuweisungs- oder FMS-Requests werden in der Konsole protokolliert und innerhalb der jeweiligen Funktion abgefangen. Ein bis zum Ende laufender Durchgang bestätigt deshalb nicht, dass sämtliche Änderungen erfolgreich übertragen wurden. Die FMS-Entscheidung basiert auf der berechneten Besetzung.
 - Es gibt derzeit keine Vorschau, keine Bestätigungsabfrage und keinen programminternen Abbruch während der Sammelaktion. `F5` kann die weitere Verarbeitung unterbrechen, garantiert aber nicht, dass bereits gesendete Anfragen gestoppt oder Rückgängig gemacht werden.
