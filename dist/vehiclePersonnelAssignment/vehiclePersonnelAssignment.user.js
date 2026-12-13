@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Fahrzeugzuweisung Wachenweise
 // @namespace       papachaotica.leitstellenspiel.de
-// @version         0.8.5.261201
+// @version         0.8.6.261213
 // @description     Prüft und korrigiert Zuweisungen einer Wache, setzt FMS 2/6.
 // @author          papachaotica
 // @homepage        https://github.com/papachaotica
@@ -305,7 +305,7 @@ async function personalAssign(progress, html = null, bId) {
         const vID = vehicle.id;
         const vCaption = vehicle.caption;
         const assigned = assignmetns.get(vID);
-        console.log(`assigned vor ${vCaption}:`, assigned);
+        console.log(`assigned for ${vCaption}:`, assigned);
     });
 
     async function setAssign(vID, vCaption, person) {
@@ -365,7 +365,7 @@ async function personalAssign(progress, html = null, bId) {
     }
 
     const cache = overwrites['cache'];
-    let cached;
+    let cached = [];
     if (cache) {
         console.log('cache enabled update vehicles');
         cached = await getVehicles(false, 'building', bID);
@@ -390,7 +390,6 @@ async function personalAssign(progress, html = null, bId) {
         let min = vehicle.min;
         let assigned = assignmetns.get(vID);
 
-        const realVehicle = cached.find(v => v.id === vID);
         let tractive;
         if (cache && overwrites['fmsTrailer'] === true && vehicleTypes[vTypeID].isTrailer) {
             const trailer = cached.find(v => v.id === vID);
@@ -413,6 +412,7 @@ async function personalAssign(progress, html = null, bId) {
             fms = 6;
         }
         if (cache) {
+            const realVehicle = cached.find(v => v.id === vID);
             realVehicle.fms_real = fms;
             realVehicle.fms_show = fms;
             realVehicle.assigned_personnel_count = assigned.length;

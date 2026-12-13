@@ -1,3 +1,7 @@
+# 0.8.6.261213
+  - Initialize the vehicle cache as an empty array when caching is disabled or no cache setting is present.
+  - Restrict cache-dependent vehicle updates to the enabled-cache path to prevent a crash during FMS processing.
+
 # 0.8.2.261130
   - Build the vehicle inventory from the current building HTML and use it as the source for assignment requirements.
   - Keep cache validation and stale-vehicle cleanup optional through the `cache` setting.

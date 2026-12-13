@@ -102,6 +102,16 @@ Nicht angegebene Besatzungsgrenzen werden aus den Fahrzeugtypdaten übernommen. 
 
 Für Importdateien wird gültiges JSON empfohlen.
 
+Die Datei [`settings.json`](./settings.json) wird zusammen mit dem Script im
+Repository veröffentlicht. Sie enthält die für den Autor passenden eigenen
+Einstellungen und kann als Muster oder Ausgangspunkt für eine eigene
+Konfiguration verwendet werden.
+
+Die Einstellungen sind jedoch nicht uneingeschränkt für jeden Spieler
+geeignet. Fahrzeugbestand, Wachen, verfügbare Lehrgänge und persönliche
+Spielweise können abweichen. Prüfe und passe die Datei deshalb vor dem Import
+an die eigenen Anforderungen an.
+
 ## FMS-Status
 
 - Erreicht die berechnete Besetzung die Mindestbesatzung und steht das Fahrzeug auf FMS 6, wird FMS 2 gesetzt.
@@ -111,7 +121,6 @@ Für Importdateien wird gültiges JSON empfohlen.
 
 ## Aktuelle Grenzen des Entwicklungsstands
 
-- Lehrgangsspezifische Mindestanzahlen werden eingelesen, aber bei der Auswahl nicht als erreichte Kontingente gezählt.
 - Die Fortschrittsanzeige bezieht sich auf einzelne Verarbeitungsschritte. Sie ist kein durchgehender Gesamtfortschritt und erreicht nicht in jeder Phase 100 Prozent.
 - Fehler einzelner Zuweisungs- oder FMS-Requests werden in der Konsole protokolliert und innerhalb der jeweiligen Funktion abgefangen. Ein bis zum Ende laufender Durchgang bestätigt deshalb nicht, dass sämtliche Änderungen erfolgreich übertragen wurden. Die FMS-Entscheidung basiert auf der berechneten Besetzung.
 - Es gibt derzeit keine Vorschau, keine Bestätigungsabfrage und keinen programminternen Abbruch während der Sammelaktion. `F5` kann die weitere Verarbeitung unterbrechen, garantiert aber nicht, dass bereits gesendete Anfragen gestoppt oder Rückgängig gemacht werden.
@@ -154,4 +163,16 @@ angemeldeten Browserkontext an die Server des Leitstellenspiels gesendet.
 Allgemeine Fahrzeugtypdaten können zusätzlich von
 `api.lss-manager.de` abgerufen werden.
 
-@ai assisted -- 30.11.2026
+## Rückmeldung des LSS-Community-Teams
+
+Das LSS-Community-Team hat auf eine kurze Anfrage zu diesem Script mit
+„Ja, sieht gut aus.“ zurückgemeldet. Diese Rückmeldung stellt keine
+verbindliche Auskunft des Betreibers dar und garantiert keine bestimmte
+Auslegung der geltenden Regeln. Sie kann jedoch als Hinweis verstanden
+werden, dass bei der beschriebenen Nutzung nach aktueller Einschätzung nur
+ein geringes Risiko besteht.
+
+Die Verantwortung für die Nutzung des Scripts und die Einhaltung der
+geltenden Betreiberregeln bleibt beim Nutzer.
+
+@ai assisted -- 13.12.2026
