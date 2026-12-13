@@ -1,0 +1,34 @@
+# 0.8.6.261213
+  - Initialize the vehicle cache as an empty array when caching is disabled or no cache setting is present.
+  - Restrict cache-dependent vehicle updates to the enabled-cache path to prevent a crash during FMS processing.
+
+# 0.8.2.261130
+  - Build the vehicle inventory from the current building HTML and use it as the source for assignment requirements.
+  - Keep cache validation and stale-vehicle cleanup optional through the `cache` setting.
+  - Use the HTML-derived minimum staffing for trailer and tractive-vehicle FMS checks; missing tractive vehicles remain not ready.
+  - Move the page reload until after the complete FMS pass and update the README for the standalone workflow.
+
+# 0.8.0.261130
+  - Build the vehicle list from the vehicles currently found in the building HTML.
+  - Validate the optional vehicle cache and remove stale vehicle records.
+  - Add `deleteKeys` to the shared IndexedDB helper for deleting multiple records by key.
+  - Update the shared vehicle API helper to use the building fallback endpoint and handle v2 responses without a `paging` property.
+
+# 0.7.3.261112
+  - Added support for fetching vehicle data for the current building through the updated shared API helper.
+  - Persisted calculated personnel counts and FMS changes to the vehicle cache after assignment processing.
+  - change position of button, there was a crash with lssm3 extend building modul
+
+# 0.7.2.261109
+    - set FMS 2 or 6 based on minimum staffing.
+
+# 0.6.0.261107
+  - add buttons and progressbar
+  - valid vehicles from cache with html parsing
+
+# 0.4.5.261105
+  - add defaults and settings.json
+  - after multiple failed try's run personal assing in 4 steps for each vehicle
+
+# 0.1.1.261031
+  - analysing fetch for get personals
